@@ -112,6 +112,9 @@ public partial class LocalizationManager
             [nameof(FormatMarkdownLabel)] = "Format markdown",
             [nameof(FormatMarkdownTooltip)] =
                 "Process markdown, mentions, and other special tokens",
+            [nameof(IncludeReactionsLabel)] = "Include reaction users",
+            [nameof(IncludeReactionsTooltip)] =
+                "Fetch every user who reacted. This is slow, off by default, and only changes JSON exports. Emoji and reaction counts are always included.",
             [nameof(DownloadAssetsLabel)] = "Download assets",
             [nameof(DownloadAssetsTooltip)] =
                 "Download assets referenced by the export (user avatars, attached files, embedded images, etc.)",

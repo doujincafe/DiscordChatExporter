@@ -250,6 +250,21 @@
                             />
                         </DockPanel>
 
+                        <!--  Reaction users  -->
+                        <DockPanel
+                            LastChildFill="False"
+                            ToolTip.Tip="{Binding LocalizationManager.IncludeReactionsTooltip}"
+                        >
+                            <TextBlock
+                                DockPanel.Dock="Left"
+                                Text="{Binding LocalizationManager.IncludeReactionsLabel}"
+                            />
+                            <ToggleSwitch
+                                DockPanel.Dock="Right"
+                                IsChecked="{Binding ShouldIncludeReactions}"
+                            />
+                        </DockPanel>
+
                         <!--  Download assets  -->
                         <DockPanel
                             LastChildFill="False"

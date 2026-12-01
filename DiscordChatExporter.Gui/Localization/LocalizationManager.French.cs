@@ -114,6 +114,9 @@ public partial class LocalizationManager
         [nameof(FormatMarkdownLabel)] = "Formater le markdown",
         [nameof(FormatMarkdownTooltip)] =
             "Traiter le markdown, les mentions et autres tokens spéciaux",
+        [nameof(IncludeReactionsLabel)] = "Inclure les auteurs des réactions",
+        [nameof(IncludeReactionsTooltip)] =
+            "Récupérer chaque utilisateur ayant réagi. C'est lent, désactivé par défaut, et cela ne change que les exports JSON. Les emojis et le nombre de réactions sont toujours inclus.",
         [nameof(DownloadAssetsLabel)] = "Télécharger les ressources",
         [nameof(DownloadAssetsTooltip)] =
             "Télécharger les ressources référencées par l'export (avatars, fichiers joints, images intégrées, etc.)",

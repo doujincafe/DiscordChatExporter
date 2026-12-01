@@ -536,22 +536,26 @@ internal class JsonMessageWriter(Stream stream, ExportContext context)
 
                         _writer.WriteNumber("count", reaction.Count);
 
-                        // Reaction authors
-                        _writer.WriteStartArray("users");
+                        // Listing every user who reacted takes a separate paged request per emoji.
+                        // Emoji and count already arrived with the message, so that list is opt-in.
+                        if (Context.Request.ShouldIncludeReactions)
                         {
-                            await foreach (
-                                var user in Context.Discord.GetMessageReactionsAsync(
-                                    Context.Request.Channel.Id,
-                                    message.Id,
-                                    reaction.Emoji,
-                                    cancellationToken
-                                )
-                            )
+                            _writer.WriteStartArray("users");
                             {
-                                await WriteUserAsync(user, false, cancellationToken);
+                                await foreach (
+                                    var user in Context.Discord.GetMessageReactionsAsync(
+                                        Context.Request.Channel.Id,
+                                        message.Id,
+                                        reaction.Emoji,
+                                        cancellationToken
+                                    )
+                                )
+                                {
+                                    await WriteUserAsync(user, false, cancellationToken);
+                                }
                             }
+                            _writer.WriteEndArray();
                         }
-                        _writer.WriteEndArray();
                     }
                     _writer.WriteEndObject();
                 }

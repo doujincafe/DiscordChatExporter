@@ -16,6 +16,7 @@ namespace DiscordChatExporter.Core.Exporting;
 internal class ExportContext(DiscordClient discord, ExportRequest request)
 {
     private readonly Dictionary<Snowflake, Member?> _membersById = new();
+    private readonly Dictionary<Snowflake, User> _usersById = new();
     private readonly Dictionary<Snowflake, Channel?> _channelsById = new();
     private readonly Dictionary<Snowflake, Role> _rolesById = new();
 
@@ -66,44 +67,37 @@ internal class ExportContext(DiscordClient discord, ExportRequest request)
         _channelsById[id] = channel;
     }
 
-    // Because members cannot be pulled in bulk, we need to populate them on demand
-    private async ValueTask PopulateMemberAsync(
-        Snowflake id,
-        User? fallbackUser,
+    // Users that already arrived on a message are remembered so mentions can be rendered
+    // without another users/{id} or guild member request.
+    public void RememberUser(User user) => _usersById.TryAdd(user.Id, user);
+
+    // Guild nicknames, role colors, and member avatars are loaded only for the message author,
+    // and only once per guild. Everyone else keeps the user object from the message payload.
+    public async ValueTask PopulateAuthorAsync(
+        User author,
         CancellationToken cancellationToken = default
     )
     {
-        if (_membersById.ContainsKey(id))
+        RememberUser(author);
+
+        if (_membersById.ContainsKey(author.Id))
             return;
 
-        var member = await Discord.TryGetGuildMemberAsync(Request.Guild.Id, id, cancellationToken);
+        var member = await Discord.GetCachedGuildMemberAsync(
+            Request.Guild.Id,
+            author.Id,
+            author,
+            cancellationToken
+        );
 
-        // User may have left the guild since they were mentioned.
-        // Create a dummy member object based on the user info.
-        if (member is null)
-        {
-            var user = fallbackUser ?? await Discord.TryGetUserAsync(id, cancellationToken);
-
-            // User may have been deleted since they were mentioned
-            if (user is not null)
-                member = Member.CreateFallback(user);
-        }
-
-        // Store the result even if it's null, to avoid re-fetching non-existing members
-        _membersById[id] = member;
+        // Store the result even if it's null, so a missing author is not requested again
+        // for the rest of this channel.
+        _membersById[author.Id] = member;
     }
 
-    public async ValueTask PopulateMemberAsync(
-        Snowflake id,
-        CancellationToken cancellationToken = default
-    ) => await PopulateMemberAsync(id, null, cancellationToken);
-
-    public async ValueTask PopulateMemberAsync(
-        User user,
-        CancellationToken cancellationToken = default
-    ) => await PopulateMemberAsync(user.Id, user, cancellationToken);
-
     public Member? TryGetMember(Snowflake id) => _membersById.GetValueOrDefault(id);
+
+    public User? TryGetUser(Snowflake id) => _usersById.GetValueOrDefault(id);
 
     public Channel? TryGetChannel(Snowflake id) => _channelsById.GetValueOrDefault(id);
 

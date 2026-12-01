@@ -69,6 +69,9 @@ public partial class ExportSetupViewModel(
     public partial bool ShouldFormatMarkdown { get; set; }
 
     [ObservableProperty]
+    public partial bool ShouldIncludeReactions { get; set; }
+
+    [ObservableProperty]
     public partial bool ShouldDownloadAssets { get; set; }
 
     [ObservableProperty]
@@ -110,6 +113,7 @@ public partial class ExportSetupViewModel(
         MessageFilterValue = settingsService.LastMessageFilterValue;
         IsReverseMessageOrder = settingsService.LastIsReverseMessageOrder;
         ShouldFormatMarkdown = settingsService.LastShouldFormatMarkdown;
+        ShouldIncludeReactions = settingsService.LastShouldIncludeReactions;
         ShouldDownloadAssets = settingsService.LastShouldDownloadAssets;
         ShouldReuseAssets = settingsService.LastShouldReuseAssets;
         AssetsDirPath = settingsService.LastAssetsDirPath;
@@ -124,7 +128,8 @@ public partial class ExportSetupViewModel(
             || ShouldDownloadAssets
             || ShouldReuseAssets
             || !string.IsNullOrWhiteSpace(AssetsDirPath)
-            || IsReverseMessageOrder;
+            || IsReverseMessageOrder
+            || ShouldIncludeReactions;
 
         return Task.CompletedTask;
     }
@@ -192,6 +197,7 @@ public partial class ExportSetupViewModel(
         settingsService.LastMessageFilterValue = MessageFilterValue;
         settingsService.LastIsReverseMessageOrder = IsReverseMessageOrder;
         settingsService.LastShouldFormatMarkdown = ShouldFormatMarkdown;
+        settingsService.LastShouldIncludeReactions = ShouldIncludeReactions;
         settingsService.LastShouldDownloadAssets = ShouldDownloadAssets;
         settingsService.LastShouldReuseAssets = ShouldReuseAssets;
         settingsService.LastAssetsDirPath = AssetsDirPath;

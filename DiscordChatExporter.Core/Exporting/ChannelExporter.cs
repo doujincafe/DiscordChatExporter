@@ -84,9 +84,12 @@ public class ChannelExporter(DiscordClient discord)
         {
             try
             {
-                // Resolve members for referenced users
+                // Keep every user that arrived with the message. Only the author gets a guild
+                // member lookup, and that lookup is cached across messages and channels.
                 foreach (var user in message.GetReferencedUsers())
-                    await context.PopulateMemberAsync(user, cancellationToken);
+                    context.RememberUser(user);
+
+                await context.PopulateAuthorAsync(message.Author, cancellationToken);
 
                 // Export the message
                 if (request.MessageFilter.IsMatch(message))

@@ -108,6 +108,14 @@ public abstract class ExportCommandBase : DiscordCommandBase
     public bool ShouldReuseAssets { get; set; } = false;
 
     [CommandOption(
+        "include-reactions",
+        Description = "Include the users who reacted to each message. "
+            + "Off by default, because each reaction emoji needs its own paged request. "
+            + "Only JSON exports include that user list. Emoji and reaction counts are always kept."
+    )]
+    public bool ShouldIncludeReactions { get; set; }
+
+    [CommandOption(
         "media-dir",
         Description = "Download assets to this directory. "
             + "If not specified, the asset directory path will be derived from the output path."
@@ -287,7 +295,8 @@ public abstract class ExportCommandBase : DiscordCommandBase
                                             ShouldDownloadAssets,
                                             ShouldReuseAssets,
                                             Locale,
-                                            IsUtcNormalizationEnabled
+                                            IsUtcNormalizationEnabled,
+                                            ShouldIncludeReactions
                                         );
 
                                         await Exporter.ExportChannelAsync(

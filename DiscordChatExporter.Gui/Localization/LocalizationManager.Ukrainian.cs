@@ -112,6 +112,9 @@ public partial class LocalizationManager
             [nameof(FormatMarkdownLabel)] = "Форматувати markdown",
             [nameof(FormatMarkdownTooltip)] =
                 "Обробляти markdown, згадки та інші спеціальні токени",
+            [nameof(IncludeReactionsLabel)] = "Включати авторів реакцій",
+            [nameof(IncludeReactionsTooltip)] =
+                "Отримувати кожного користувача, який поставив реакцію. Це повільно, вимкнено за замовчуванням і змінює лише JSON-експорт. Емодзі та кількість реакцій завжди залишаються.",
             [nameof(DownloadAssetsLabel)] = "Завантажувати ресурси",
             [nameof(DownloadAssetsTooltip)] =
                 "Завантажувати ресурси, на які посилається експорт (аватари, вкладені файли, вбудовані зображення тощо)",

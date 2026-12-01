@@ -213,6 +213,17 @@ Don't forget to quote (") the date if it has spaces!
 More info about .NET date
 formats [here](https://docs.microsoft.com/en-us/dotnet/standard/base-types/custom-date-and-time-format-strings).
 
+#### Including reaction users
+
+Emoji and reaction counts are always exported, because Discord returns them with each message.
+The list of users who reacted is not. Fetching it takes a separate paged request for every emoji
+on every message, which is what makes large exports slow. Pass `--include-reactions` to add that
+list. Only JSON exports contain it.
+
+```console
+./DiscordChatExporter.Cli export -t "mfa.Ifrn" -c 53555 --include-reactions
+```
+
 #### Filtering messages
 
 Use `--filter` to filter what messages are included in the export.

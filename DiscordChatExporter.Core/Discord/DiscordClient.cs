@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -8,6 +9,7 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using AsyncKeyedLock;
 using DiscordChatExporter.Core.Discord.Data;
 using DiscordChatExporter.Core.Exceptions;
 using DiscordChatExporter.Core.Utils;
@@ -24,6 +26,18 @@ public class DiscordClient(
 {
     private readonly Uri _baseUri = new("https://discord.com/api/v10/", UriKind.Absolute);
     private TokenKind? _resolvedTokenKind;
+
+    // Guild member profiles are fetched once per author and reused for later messages and channels.
+    // A struct entry is required because ConcurrentDictionary cannot store a null value.
+    private readonly ConcurrentDictionary<
+        (Snowflake GuildId, Snowflake UserId),
+        MemberCacheEntry
+    > _memberCache = new();
+
+    private readonly AsyncKeyedLocker<(Snowflake GuildId, Snowflake UserId)> _memberCacheLocker =
+        new();
+
+    private readonly record struct MemberCacheEntry(Member? Member);
 
     private async ValueTask<HttpResponseMessage> GetResponseAsync(
         string url,
@@ -363,6 +377,38 @@ public class DiscordClient(
         );
 
         return response?.Pipe(j => Member.Parse(j, guildId));
+    }
+
+    public async ValueTask<Member?> GetCachedGuildMemberAsync(
+        Snowflake guildId,
+        Snowflake userId,
+        User? fallbackUser,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var key = (guildId, userId);
+
+        if (_memberCache.TryGetValue(key, out var cached))
+            return cached.Member;
+
+        using var _ = await _memberCacheLocker.LockAsync(key, cancellationToken);
+
+        if (_memberCache.TryGetValue(key, out cached))
+            return cached.Member;
+
+        // Direct messages have no guild member record. Everywhere else, one lookup per author
+        // is enough: the message payload already carries the user, so a missing member does not
+        // need a second users/{id} request.
+        var member =
+            guildId == Guild.DirectMessages.Id
+                ? null
+                : await TryGetGuildMemberAsync(guildId, userId, cancellationToken);
+
+        if (member is null && fallbackUser is not null)
+            member = Member.CreateFallback(fallbackUser);
+
+        _memberCache[key] = new MemberCacheEntry(member);
+        return member;
     }
 
     public async ValueTask<Invite?> TryGetInviteAsync(

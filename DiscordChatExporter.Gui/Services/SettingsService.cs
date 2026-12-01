@@ -64,6 +64,9 @@ public partial class SettingsService()
     public partial bool LastShouldFormatMarkdown { get; set; } = true;
 
     [ObservableProperty]
+    public partial bool LastShouldIncludeReactions { get; set; }
+
+    [ObservableProperty]
     public partial bool LastShouldDownloadAssets { get; set; }
 
     [ObservableProperty]
